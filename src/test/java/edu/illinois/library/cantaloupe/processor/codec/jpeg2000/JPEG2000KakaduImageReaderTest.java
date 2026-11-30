@@ -188,6 +188,30 @@ public class JPEG2000KakaduImageReaderTest extends BaseTest {
     }
 
     @Test
+    public void testReadRegionWithRGBImageReturnsImageWithoutAlpha()
+            throws Exception {
+        final Rectangle roi = new Rectangle(0, 0, 64, 56);
+        BufferedImage image = instance.readRegion(roi, null,
+                new ScaleConstraint(1, 1), new ReductionFactor(),
+                new double[] { 1, 1 });
+        assertFalse(image.getColorModel().hasAlpha());
+        assertEquals(BufferedImage.TYPE_INT_RGB, image.getType());
+    }
+
+    @Test
+    public void testReadRegionWithRGBAImageReturnsImageWithoutAlpha()
+            throws Exception {
+        instance.setSource(TestUtil.getImage(
+                "jp2-6res-rgba-64x56x8-monotiled-lossy.jp2"));
+
+        final Rectangle roi = new Rectangle(0, 0, 64, 56);
+        BufferedImage image = instance.readRegion(roi, null,
+                new ScaleConstraint(1, 1), new ReductionFactor(),
+                new double[] { 1, 1 });
+        assertFalse(image.getColorModel().hasAlpha());
+    }
+
+    @Test
     public void testReadRegionWithInvalidImage() {
         instance.setSource(TestUtil.getImage("unknown"));
 

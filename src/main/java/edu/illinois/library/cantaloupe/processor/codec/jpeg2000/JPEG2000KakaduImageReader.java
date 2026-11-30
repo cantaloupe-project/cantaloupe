@@ -800,10 +800,16 @@ public final class JPEG2000KakaduImageReader implements AutoCloseable {
             viewDims.Assign(regionDims);
             incompleteRegion.Assign(regionDims);
 
+            // The channel mapping is configured with colour channels only
+            // (no alpha), so Kakadu fills the alpha byte of each pixel with
+            // 0xFF. Using an RGB image avoids writers of formats without
+            // alpha support (e.g. JPEG) having to make a full copy of the
+            // image to flatten it, which doubles the memory needed for large
+            // requests.
             image = new BufferedImage(
                     regionDims.Access_size().Get_x(),
                     regionDims.Access_size().Get_y(),
-                    BufferedImage.TYPE_INT_ARGB);
+                    BufferedImage.TYPE_INT_RGB);
 
             final int regionBufferSize = regionDims.Access_size().Get_x() * 32;
             final int[] regionBuffer   = new int[regionBufferSize];
