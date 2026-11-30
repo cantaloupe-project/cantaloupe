@@ -7,6 +7,7 @@ import edu.illinois.library.cantaloupe.http.Status;
 import edu.illinois.library.cantaloupe.util.Stopwatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +23,17 @@ public class HandlerServlet extends HttpServlet {
 
     private static final Logger LOGGER =
             LoggerFactory.getLogger(HandlerServlet.class);
+
+    /**
+     * {@link MDC} keys populated for the duration of each request, so that
+     * anything logged while handling it (e.g. errors reported to
+     * Honeybadger) can be traced back to the request.
+     */
+    public static final String MDC_REQUEST_METHOD = "request_method";
+    public static final String MDC_REQUEST_URL    = "request_url";
+    public static final String MDC_REFERER        = "referer";
+    public static final String MDC_USER_AGENT     = "user_agent";
+    public static final String MDC_FORWARDED_FOR  = "forwarded_for";
 
     @Override
     protected void doDelete(HttpServletRequest request,
@@ -67,6 +79,12 @@ public class HandlerServlet extends HttpServlet {
                 request.getRequestURI(), request.getContextPath());
 
         AbstractResource resource = null;
+
+        MDC.put(MDC_REQUEST_METHOD, request.getMethod());
+        MDC.put(MDC_REQUEST_URL, getRequestURL(request));
+        putHeader(request, "Referer", MDC_REFERER);
+        putHeader(request, "User-Agent", MDC_USER_AGENT);
+        putHeader(request, "X-Forwarded-For", MDC_FORWARDED_FOR);
 
         try {
             Route route = Route.forPath(path);
@@ -117,7 +135,29 @@ public class HandlerServlet extends HttpServlet {
             LOGGER.debug("Responded to {} {} with HTTP {} in {}",
                     request.getMethod(), request.getPathInfo(),
                     response.getStatus(), requestClock);
+            MDC.clear();
         }
+    }
+
+    /**
+     * Adds the value of the given request header, if present, to the {@link
+     * MDC} under the given key.
+     */
+    private static void putHeader(HttpServletRequest request,
+                                  String header,
+                                  String mdcKey) {
+        String value = request.getHeader(header);
+        if (value != null) {
+            MDC.put(mdcKey, value);
+        }
+    }
+
+    private static String getRequestURL(HttpServletRequest request) {
+        StringBuffer url = request.getRequestURL();
+        if (request.getQueryString() != null) {
+            url.append("?").append(request.getQueryString());
+        }
+        return url.toString();
     }
 
     /**
