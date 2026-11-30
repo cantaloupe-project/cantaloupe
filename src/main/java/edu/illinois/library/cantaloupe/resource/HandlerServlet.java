@@ -31,6 +31,9 @@ public class HandlerServlet extends HttpServlet {
      */
     public static final String MDC_REQUEST_METHOD = "request_method";
     public static final String MDC_REQUEST_URL    = "request_url";
+    public static final String MDC_REFERER        = "referer";
+    public static final String MDC_USER_AGENT     = "user_agent";
+    public static final String MDC_FORWARDED_FOR  = "forwarded_for";
 
     @Override
     protected void doDelete(HttpServletRequest request,
@@ -79,6 +82,9 @@ public class HandlerServlet extends HttpServlet {
 
         MDC.put(MDC_REQUEST_METHOD, request.getMethod());
         MDC.put(MDC_REQUEST_URL, getRequestURL(request));
+        putHeader(request, "Referer", MDC_REFERER);
+        putHeader(request, "User-Agent", MDC_USER_AGENT);
+        putHeader(request, "X-Forwarded-For", MDC_FORWARDED_FOR);
 
         try {
             Route route = Route.forPath(path);
@@ -130,6 +136,19 @@ public class HandlerServlet extends HttpServlet {
                     request.getMethod(), request.getPathInfo(),
                     response.getStatus(), requestClock);
             MDC.clear();
+        }
+    }
+
+    /**
+     * Adds the value of the given request header, if present, to the {@link
+     * MDC} under the given key.
+     */
+    private static void putHeader(HttpServletRequest request,
+                                  String header,
+                                  String mdcKey) {
+        String value = request.getHeader(header);
+        if (value != null) {
+            MDC.put(mdcKey, value);
         }
     }
 
