@@ -27,7 +27,7 @@
         <jackson.version>3.2.2</jackson.version>
         <jackson2.version>2.22.4</jackson2.version>
         <jena.version>6.2.0</jena.version>
-        <jruby.version>10.1.2.0</jruby.version>
+        <jruby.version>10.1.3.1</jruby.version>
         <surefire.version>3.6.1</surefire.version>
         <seleniumhq.version>4.52.0</seleniumhq.version>
         <logback.version>1.6.6</logback.version> <!-- slf4j depends on specific versions of logback. -->
