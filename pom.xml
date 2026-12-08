@@ -402,13 +402,6 @@
             <artifactId>jcl-over-slf4j</artifactId>
             <version>${slf4j.version}</version>
         </dependency>
-        <!-- Assembles the release zip archive. -->
-        <dependency>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-assembly-plugin</artifactId>
-            <version>3.8.0</version>
-            <type>maven-plugin</type>
-        </dependency>
         <!-- Used by S3Source & S3Cache -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
