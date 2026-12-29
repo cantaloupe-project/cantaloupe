@@ -297,6 +297,15 @@ public class ResampleOp extends AdvancedResizeOp {
             WritableRaster raster = cm.createCompatibleWritableRaster(
                     dstWidth, dstHeight);
             out = new BufferedImage(cm, raster, cm.isAlphaPremultiplied(), null);
+        } else if (srcImage.getColorModel() instanceof ComponentColorModel model &&
+                model.getTransferType() == DataBuffer.TYPE_BYTE &&
+                model.getColorSpace().getType() == ColorSpace.TYPE_RGB &&
+                !model.getColorSpace().isCS_sRGB()) {
+            // The filter resamples component values without converting them
+            // to sRGB. Keep their color space when allocating the output.
+            out = new BufferedImage(model,
+                    model.createCompatibleWritableRaster(dstWidth, dstHeight),
+                    model.isAlphaPremultiplied(), null);
         } else {
             out = new BufferedImage(dstWidth, dstHeight,
                     getResultBufferedImageType(srcImage));
